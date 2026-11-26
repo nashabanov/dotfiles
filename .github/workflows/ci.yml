@@ -11,23 +11,23 @@ jobs:
   check:
     runs-on: macos-latest
     timeout-minutes: 15
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v6
 
       - uses: jdx/mise-action@v4
         with:
-          mise_toml: |
-            [tools]
-            python = "3.13"
-            shellcheck = "latest"
-            ruff = "latest"
-            stylua = "latest"
-            "github:Kampfkarren/selene" = "latest"
-            ripgrep = "latest"
-            fzf = "latest"
+          install: false
+
+      - name: Install CI tools
+        run: |
+          cd "$RUNNER_TEMP"
+          mise use --global python@3.13 shellcheck ruff stylua github:Kampfkarren/selene ripgrep fzf
 
       - name: Ensure Selene is executable
         run: |
+          cd "$RUNNER_TEMP"
           # Selene release ZIPs can lose executable permissions (Kampfkarren/selene#653).
           selene_dir="$(mise where github:Kampfkarren/selene)"
           chmod u+x "$selene_dir/selene"
@@ -35,15 +35,16 @@ jobs:
 
       - name: Install managed Neovim and test plugin
         run: |
+          cd "$RUNNER_TEMP"
           export GO_CONTEXT_PATH="$RUNNER_TEMP/go-context.nvim"
           echo "GO_CONTEXT_PATH=$GO_CONTEXT_PATH" >> "$GITHUB_ENV"
-          neovim_version=$(python -c 'import tomllib; print(tomllib.load(open("mise/config.toml", "rb"))["tools"]["aqua:neovim/neovim"])')
-          mise use "aqua:neovim/neovim@$neovim_version"
-          revision=$(python -c 'import json; print(json.load(open("nvim/lazy-lock.json"))["go-context.nvim"]["commit"])')
+          neovim_version=$(mise exec -- python -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["tools"]["aqua:neovim/neovim"])' "$GITHUB_WORKSPACE/mise/config.toml")
+          mise use --global "aqua:neovim/neovim@$neovim_version"
+          revision=$(mise exec -- python -c 'import json, sys; print(json.load(open(sys.argv[1]))["go-context.nvim"]["commit"])' "$GITHUB_WORKSPACE/nvim/lazy-lock.json")
           git init "$GO_CONTEXT_PATH"
           git -C "$GO_CONTEXT_PATH" remote add origin https://github.com/nashabanov/go-context.nvim.git
           git -C "$GO_CONTEXT_PATH" fetch --depth=1 origin "$revision"
           git -C "$GO_CONTEXT_PATH" checkout --detach FETCH_HEAD
 
       - name: Lint and tests
-        run: make lint test
+        run: mise -C "$RUNNER_TEMP" exec -- make -C "$GITHUB_WORKSPACE" lint test

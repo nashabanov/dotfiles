@@ -30,7 +30,7 @@ jobs:
           echo "HOMEBREW_BUNDLE_CASK_SKIP=$casks" >> "$GITHUB_ENV"
 
       - name: Fresh bootstrap
-        run: make bootstrap-fresh
+        run: make bootstrap
 
       - name: Ensure Selene is executable
         run: |
@@ -40,7 +40,7 @@ jobs:
           mise exec -- selene --version
 
       - name: Check installed state
-        run: mise exec -- make doctor
+        run: MISE_EXEC_AUTO_INSTALL=false mise exec -- make doctor
 
       - name: Start login and interactive Zsh
         run: zsh -lic 'exit'

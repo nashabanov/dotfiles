@@ -69,11 +69,11 @@ within the scope of the requested task.
 
 ## Manifests and installation
 
-- `scripts/bootstrap.sh` prepares Homebrew and mise, then invokes `make bootstrap`.
+- `scripts/bootstrap.sh` prepares Homebrew and mise, then runs `scripts/install.sh`.
   Preserve the order: Brewfile → symlinks → mise tools.
-- `symlinks.conf` is the single link inventory for installation, doctor, and
-  removal. Each row is `repository source|path relative to HOME|display name`.
-  Add new links here without duplicating inventories in scripts.
+- The root `mise.toml` declares managed symlinks under `[dotfiles]` for
+  installation, doctor and removal. Sources are checkout-relative and targets
+  start with `~/`. Terminal-specific entries use profile variants.
 - `lib/inventory.py` reads Brewfile and mise configurations, including
   `conf.d/*.toml`. Do not duplicate a tool key across mise files.
 - For backend-qualified tools and tools with different executable names, add
@@ -90,7 +90,7 @@ within the scope of the requested task.
 
 ## Validating changes
 
-Use Makefile targets from the repository root:
+Use Makefile targets and global mise tasks from the repository root:
 
 - `make lint` — ShellCheck, Ruff, StyLua, Selene, and Zsh syntax checks.
 - `make test` — shell and Neovim regression tests.
@@ -104,7 +104,7 @@ casks via `HOMEBREW_BUNDLE_CASK_SKIP`; inventory/doctor honor those exclusions.
 Do not duplicate lint/tests or desktop provisioning in smoke.
 
 Run relevant tests for script, inventory, or Neovim changes. Before completing
-substantial changes, run `make lint test`, as CI does. Neovim tests require an
+substantial changes, run `make lint` and `make test`, as CI does. Neovim tests require an
 installed `go-context.nvim` or `GO_CONTEXT_PATH` pointing to the revision from
 `nvim/lazy-lock.json` (see `.github/workflows/ci.yml`). For documentation-only
 changes, verify the content against sources and check the diff. Report failed

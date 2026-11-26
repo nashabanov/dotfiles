@@ -16,7 +16,7 @@ terminal_load() {
 terminal_menu() {
     local answer
     while :; do
-        printf '\nTerminal emulator (default: %s):\n  1) Ghostty\n  2) WezTerm\n  3) Both\n  4) None\nChoose [1-4, Enter for default]: ' "$terminal"
+        printf '\nWhich terminals should bootstrap configure? Existing terminal setups are preserved. (default: %s)\n  1) Ghostty\n  2) WezTerm\n  3) Both\n  4) Skip terminal setup\nChoose [1-4, Enter for default]: ' "$terminal"
         read -r answer || return 1
         case "$answer" in
             '') break ;;
@@ -61,11 +61,4 @@ terminal_skip_casks() {
         fi
     done
     export HOMEBREW_BUNDLE_CASK_SKIP
-}
-
-terminal_link_enabled() {
-    case "$1" in
-        wezterm/*|ghostty/*) [[ "$terminal" == both || "$terminal" == "${1%%/*}" ]] ;;
-        *) return 0 ;;
-    esac
 }

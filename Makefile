@@ -1,59 +1,35 @@
-SHELL := /bin/bash
-ROOT := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+.PHONY: lint test check bootstrap bootstrap-fresh links doctor update brew-cleanup uninstall
 
-.PHONY: bootstrap bootstrap-fresh brew-install \
-		tools-install links update \
-        brew-update tools-update doctor \
-        lint test check uninstall \
-		zsh-completions
-
-bootstrap:
-	bash "$(ROOT)scripts/install.sh" $(BOOTSTRAP_FLAGS)
-
-bootstrap-fresh:
-	bash "$(ROOT)scripts/bootstrap.sh" $(BOOTSTRAP_FLAGS)
-
-brew-install:
-	bash "$(ROOT)scripts/brew.sh"
-
-tools-install:
-	cd "$(ROOT)" && mise install
-	$(MAKE) zsh-completions
-
-links:
-	"$(ROOT)scripts/symlinks.sh"
-
-update: brew-update tools-update
-
-brew-update:
-	brew update
-	brew upgrade
-	brew bundle cleanup --file="$(ROOT)Brewfile"
-
-tools-update:
-	cd "$(ROOT)" && mise run tools:update
-
-doctor:
-	@bash "$(ROOT)scripts/doctor.sh"
+check: doctor
+	$(MAKE) lint test
 
 lint:
-	cd "$(ROOT)" && mise exec -- shellcheck scripts/*.sh lib/*.sh tests/*.sh
-	cd "$(ROOT)" && mise exec -- ruff check lib/
-	cd "$(ROOT)" && mise exec -- stylua --check nvim
-	cd "$(ROOT)" && mise exec -- selene nvim
-	@for file in "$(ROOT)zsh/.zshrc" "$(ROOT)"zsh/*.zsh; do zsh -n "$$file" || exit; done
+	shellcheck mise/tasks/dotfiles/* scripts/*.sh lib/*.sh tests/*.sh
+	ruff check lib/
+	stylua --check nvim
+	selene nvim
+	@for file in zsh/.zshrc zsh/*.zsh; do zsh -n "$$file" || exit; done
 
 test:
-	@cd "$(ROOT)" && for file in tests/*.sh; do printf 'RUN: %s\n' "$$file"; bash "$$file" || exit; done
-	@cd "$(ROOT)" && for file in nvim/tests/*.lua; do printf 'RUN: %s\n' "$$file"; mise exec -- nvim --headless -u NONE -i NONE -l "$$file" || exit; done
+	@for file in tests/*.sh; do echo "RUN: $$file"; bash "$$file" || exit; done
+	@for file in nvim/tests/*.lua; do echo "RUN: $$file"; nvim --headless -u NONE -i NONE -l "$$file" || exit; done
 
-zsh-completions:
-	cd "$(ROOT)" && mise run zsh-completions-sync
+bootstrap-fresh: bootstrap
 
-check:
-	$(MAKE) doctor
-	$(MAKE) lint
-	$(MAKE) test
+bootstrap:
+	bash scripts/bootstrap.sh $(BOOTSTRAP_FLAGS)
+
+links:
+	bash scripts/symlinks.sh $(LINKS_FLAGS)
+
+doctor:
+	bash scripts/doctor.sh
+
+update:
+	bash mise/tasks/dotfiles/update
+
+brew-cleanup:
+	brew bundle cleanup --file="$(CURDIR)/Brewfile"
 
 uninstall:
-	bash "$(ROOT)scripts/uninstall.sh" $(UNINSTALL_FLAGS)
+	bash scripts/uninstall.sh $(UNINSTALL_FLAGS)

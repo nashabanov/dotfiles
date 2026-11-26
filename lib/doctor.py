@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from inventory import brew_inventory, mise_inventory
+from inventory import brew_inventory, link_inventory, mise_inventory
 
 
 class Doctor:
@@ -73,11 +73,11 @@ class Doctor:
             self.check_binary(binary, "install system / Xcode command line tools")
         self.check_binary("brew", "install Homebrew")
         for binary in self.inventory("brew-binaries", "Brewfile inventory"):
-            self.check_binary(binary, "run make brew-install")
+            self.check_binary(binary, "run bash scripts/brew.sh from the checkout")
         for app in self.inventory("brew-apps", "Application inventory"):
             binary = Path(app).name
             if shutil.which(binary):
-                self.check_binary(binary, "run make brew-install")
+                self.check_binary(binary, "run bash scripts/brew.sh from the checkout")
                 continue
             for base in (Path("/Applications"), self.home / "Applications"):
                 path = base / app
@@ -86,11 +86,11 @@ class Doctor:
                     break
             else:
                 self.report(
-                    "FAIL", binary, "application missing; run make brew-install"
+                    "FAIL", binary, "application missing; run bash scripts/brew.sh from the checkout"
                 )
         self.section("mise binaries: CLI, formatters, linters and language servers")
         for binary in self.inventory("mise-binaries", "mise inventory"):
-            self.check_binary(binary, "run make tools-install; check mise activation")
+            self.check_binary(binary, "run mise install from the checkout; check mise activation")
         if shutil.which("fzf"):
             ok, _ = self.run("fzf", "--zsh")
             self.report(
@@ -98,21 +98,14 @@ class Doctor:
                 "FZF shell integration",
                 "fzf --zsh available"
                 if ok
-                else "fzf --zsh failed; run make tools-install",
+                else "fzf --zsh failed; run mise install from the checkout",
             )
 
     def links(self):
         self.section("Managed symlinks")
         terminal = os.environ["DOTFILES_TERMINAL"]
         try:
-            lines = (self.root / "symlinks.conf").read_text().splitlines()
-            for line in lines:
-                if not line or line.startswith("#"):
-                    continue
-                source_name, target_name, _ = line.split("|", 2)
-                owner = source_name.split("/", 1)[0]
-                if owner in ("wezterm", "ghostty") and terminal not in ("both", owner):
-                    continue
+            for source_name, target_name in link_inventory(self.root, terminal):
                 source, target = self.root / source_name, self.home / target_name
                 status = "FAIL"
                 if not source.exists():
@@ -130,7 +123,7 @@ class Doctor:
                 else:
                     detail = f"wrong destination -> {target.readlink()}; run make links"
                 self.report(status, target, detail)
-        except (OSError, ValueError) as error:
+        except (KeyError, OSError, TypeError, ValueError) as error:
             self.report("FAIL", "Symlink inventory", str(error))
 
     def homebrew(self):
@@ -151,7 +144,7 @@ class Doctor:
             "Brewfile",
             "all dependencies installed (respecting HOMEBREW_BUNDLE_CASK_SKIP)"
             if ok
-            else "missing dependencies; run make brew-install",
+            else "missing dependencies; run bash scripts/brew.sh from the checkout",
         )
         if not ok:
             print(output)
@@ -167,7 +160,7 @@ class Doctor:
                 name,
                 str(path)
                 if readable
-                else "missing or unreadable; run make brew-install",
+                else "missing or unreadable; run bash scripts/brew.sh from the checkout",
             )
 
     def syntax(self):

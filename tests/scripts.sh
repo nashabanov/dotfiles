@@ -4,6 +4,11 @@ export DOTFILES_TERMINAL=both
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 test_home="$(mktemp -d)"
+# Exercise native dotfile deployment without loading the user's tool manifests.
+export MISE_OFFLINE=1 MISE_JOBS=1 TOKIO_WORKER_THREADS=1 RAYON_NUM_THREADS=1
+export MISE_CONFIG_DIR="$test_home/isolated-config" MISE_STATE_DIR="$test_home/mise-state"
+export MISE_TRUSTED_CONFIG_PATHS="$ROOT"
+
 other_home=""
 trap 'rm -rf "$test_home" "$other_home"' EXIT
 
@@ -32,12 +37,10 @@ printf 'existing configuration\n' > "$other_home/.zshrc"
 if printf 'n\n' | HOME="$other_home" bash "$ROOT/scripts/symlinks.sh" >/dev/null 2>&1; then exit 1; fi
 [[ "$(<"$other_home/.zshrc")" == "existing configuration" ]]
 
-rm "$other_home/.wezterm.lua"
+rm -f "$other_home/.wezterm.lua"
 printf 'existing terminal configuration\n' > "$other_home/.wezterm.lua"
 if printf 'n\n' | HOME="$other_home" bash "$ROOT/scripts/symlinks.sh" >/dev/null 2>&1; then exit 1; fi
 [[ "$(<"$other_home/.wezterm.lua")" == "existing terminal configuration" ]]
-assert_link "$other_home/.config/starship.toml" "$ROOT/starship/starship.toml"
-
 printf 'y\ny\n' | HOME="$other_home" bash "$ROOT/scripts/symlinks.sh" >/dev/null
 assert_link "$other_home/.wezterm.lua" "$ROOT/wezterm/.wezterm.lua"
 assert_link "$other_home/.zshrc" "$ROOT/zsh/.zshrc"

@@ -4,6 +4,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=lib/terminal.sh
 source "$ROOT/lib/terminal.sh"
 terminal_choose "$@"
-make -C "$ROOT" brew-install
-make -C "$ROOT" links
-make -C "$ROOT" tools-install
+bash "$ROOT/scripts/brew.sh"
+mise trust "$ROOT/mise.toml"
+bash "$ROOT/scripts/symlinks.sh"
+mise -C "$ROOT" install
+mise -C "$ROOT" run zsh-completions-sync

@@ -46,7 +46,8 @@ formulae=()
 casks=()
 tools=()
 # -ef handles relative symlinks; exact targets also allow broken managed links.
-while IFS='|' read -r source target _name; do
+declared_links="$(run_python "$ROOT/lib/inventory.py" "$ROOT" links)"
+while IFS='|' read -r source target; do
     [[ -z "$source" || "$source" == \#* ]] && continue
     source="$ROOT/$source"; target="$HOME/$target"
     if [[ -L "$target" ]] && { [[ "$target" -ef "$source" ]] || [[ "$(readlink "$target")" == "$source" ]]; }; then
@@ -54,7 +55,7 @@ while IFS='|' read -r source target _name; do
     elif [[ -e "$target" || -L "$target" ]]; then
         printf 'Preserve foreign configuration: %s\n' "$target"
     fi
-done < "$ROOT/symlinks.conf"
+done <<< "$declared_links"
 if [[ "$links_only" -eq 0 ]]; then
     # Read manifests before removing managers or configuration links.
     if command -v mise >/dev/null 2>&1; then

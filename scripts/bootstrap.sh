@@ -27,4 +27,4 @@ if ! command -v mise >/dev/null 2>&1; then
     brew install mise
 fi
 
-make -C "$DOTFILES_DIR" bootstrap
+exec bash "$DOTFILES_DIR/scripts/install.sh"

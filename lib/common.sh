@@ -15,6 +15,14 @@ run_python() (
             fi
         done
     done
+    # A missing global config can leave an installed runtime outside PATH.
+    data_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}"
+    for candidate in "$data_dir"/installs/python/*/bin/python3; do
+        if [[ -x "$candidate" ]] && "$candidate" -c 'import tomllib' 2>/dev/null; then
+            "$candidate" -B "$@"
+            return
+        fi
+    done
     echo 'Inventory needs a real Python >=3.11 executable; activate mise or install Python.' >&2
     return 1
 )

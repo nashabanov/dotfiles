@@ -20,48 +20,47 @@ location because configuration links point into it.
 ```sh
 git clone https://github.com/nashabanov/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-make bootstrap-fresh
-exec zsh
+make bootstrap
+exec zsh -l
 ```
 
-`make bootstrap-fresh` runs [scripts/bootstrap.sh](scripts/bootstrap.sh), which
-prepares Homebrew and mise, then runs `make bootstrap` to install
-[Brewfile](Brewfile) packages, create configuration links (including the global
-mise configuration), and install tools from [mise/config.toml](mise/config.toml)
-and [mise/conf.d/nvim.toml](mise/conf.d/nvim.toml).
-If Homebrew and mise are already available in `PATH`, `make bootstrap` can also
-be run directly. The new Zsh session activates mise automatically.
+Bootstrap prepares Homebrew and mise, installs the selected Brewfile packages,
+creates the links in [mise.toml](mise.toml), then installs the global
+mise tools and generates Zsh completions. The new Zsh session activates mise.
+
+Choose Ghostty (the initial default), WezTerm, both terminals or skip terminal setup.
+Bootstrap remembers the selection and preserves previously configured terminals. To select both in advance, run
+`make bootstrap BOOTSTRAP_FLAGS='--terminal both'`.
 
 Open `nvim` once to install Lazy plugins; WezTerm downloads its
 tabline plugin when first loading the configuration. Launch OrbStack once to
 initialize Docker integration.
 
-`make links` (or `bash scripts/symlinks.sh`) creates only the links in
-[symlinks.conf](symlinks.conf).
+Run `make doctor` to verify the installed environment.
 
 ## Tools and checks
 
-- [Brewfile](Brewfile): applications, system tools, Zsh plugins and fonts.
-- [mise/config.toml](mise/config.toml): Go 1.26, Node LTS, Python 3.13, Rust stable,
-  Tree-sitter, Codex, pre-commit, search tools, formatters and linters.
-  Project configurations can override runtime versions; Rust uses rustup.
-  Pre-commit uses mise's `pipx:` backend with managed uv; no separate pipx
-  installation is needed. This backend also works with mise versions that
-  do not yet support the newer `pypi:` name.
-- [mise/conf.d/nvim.toml](mise/conf.d/nvim.toml): Neovim/editor LSP dependencies.
+- Homebrew manages applications, fonts, Zsh plugins and system tools. [Brewfile](Brewfile)
+- mise manages the default runtimes and developer tools. Projects can override runtime versions. Rust uses rustup, and pre-commit uses the mise `pipx:` backend. [Global tool manifest](mise/config.toml)
+- Codex, OpenCode and OpenSpec are declared together. Run `mise install` from the checkout after adding an agent tool. [Agent tools](mise/conf.d/agents.toml)
+- mise installs the language servers used by Neovim. [Editor tools](mise/conf.d/nvim.toml)
+
+Run Make targets from the checkout. Global mise tasks are available from any
+directory once bootstrap links the mise configuration. To repair that link,
+run `make doctor`, `make links`, then `make doctor` from the checkout.
 
 | Command | Purpose |
 | --- | --- |
-| `make bootstrap-fresh` | Prepare Homebrew and mise if missing, then run bootstrap |
-| `make bootstrap` | Install packages, links and tools with Homebrew and mise available |
-| `make doctor` | Check commands, links, packages, Zsh integrations and shell syntax |
-| `make lint` | ShellCheck, Ruff, StyLua, Selene and Zsh syntax checks |
-| `make test` | Shell and Neovim regression tests |
-| `make check` | Doctor, lint and tests |
-| `make zsh-completions` | Regenerate Zsh completions for managed tools |
-| `make tools-update` | Upgrade mise tools |
-| `make brew-update` | Update/upgrade Homebrew packages and offer Brewfile cleanup |
-| `make update` | Run both update targets |
+| `make bootstrap` | Install or reapply the environment |
+| `make lint` | Run ShellCheck, Ruff, StyLua, Selene and Zsh syntax checks |
+| `make test` | Run shell and Neovim regression tests |
+| `make check` | Run doctor for this checkout, then lint and tests |
+| `make doctor` | Check installed commands, links, packages and shell configuration |
+| `make links` | Create or restore the configured links |
+| `mise run zsh-completions-sync` | Regenerate Zsh completions |
+| `mise run tools:update` | Upgrade mise tools and refresh completions |
+| `make brew-cleanup` | Review and optionally remove Homebrew packages outside the Brewfile |
+| `make update` | Update Homebrew packages, then mise tools |
 
 Run checks from a shell with mise activated. Neovim tests need the installed
 `go-context.nvim` plugin. Doctor reports `OK`, `FAIL` and `WARN`; failures return
@@ -71,15 +70,13 @@ Use `:checkhealth` for Neovim runtime diagnostics.
 [CI](.github/workflows/ci.yml) runs `make lint test` on macOS for pushes and pull
 requests, using the `go-context.nvim` revision from `nvim/lazy-lock.json`.
 [Fresh-install smoke](.github/workflows/smoke.yml) runs weekly and manually on
-macOS: `make bootstrap-fresh`, doctor, login/interactive Zsh and real headless
+macOS. It runs the bootstrap script, doctor, login/interactive Zsh and headless
 Neovim startup, waiting for Lazy to restore locked plugins first. It uses
 Homebrew's `HOMEBREW_BUNDLE_CASK_SKIP` with casks read from Brewfile to omit
-desktop apps and fonts; doctor respects the same exclusions. Normal bootstrap
-still installs the full Brewfile when this variable is unset.
+desktop apps and fonts. Doctor respects the same exclusions.
 
-Homebrew cleanup can propose removing packages outside Brewfile and return a
-nonzero status if cleanup is declined, stopping `make update`. Review its list;
-`make tools-update` can be run separately. Avoid global npm/uv installations of
+Run `make brew-cleanup` separately to review packages outside the Brewfile.
+To update mise tools separately, run `mise run tools:update`. Avoid global npm/uv installations of
 commands already managed by mise.
 
 ## Neovim
@@ -104,8 +101,11 @@ rust-analyzer for Rust. Formatting failures do not block saving.
 
 ## Maintain inventories
 
-Edit [symlinks.conf](symlinks.conf) once to update the link installer, doctor and
-uninstaller. Each row is `repository source|path relative to HOME|display name`.
+Edit [mise.toml](mise.toml) once to update the link installer, doctor and
+uninstaller. Use `"~/destination" = "repo/source"` under `[dotfiles]`. Terminal entries use
+profile variants. Preview the saved selection with
+`make links LINKS_FLAGS=--dry-run`. Bootstrap uses the same selection
+when applying links with `mise dot apply`.
 
 Doctor derives commands from Brewfile and mise. For different executable names
 or multiple commands, annotate the package declaration:
@@ -125,10 +125,10 @@ shims to avoid triggering installations while reading inventories.
 ## Uninstall
 
 ```sh
-bash scripts/uninstall.sh --dry-run     # Preview the removal plan
-bash scripts/uninstall.sh              # Apply after confirmation
-bash scripts/uninstall.sh --links-only # Remove only managed configuration links
-bash scripts/uninstall.sh --purge-data # Also delete application data
+make uninstall UNINSTALL_FLAGS=--dry-run    # Preview the removal plan
+make uninstall                              # Apply after confirmation
+make uninstall UNINSTALL_FLAGS=--links-only # Remove only managed configuration links
+make uninstall UNINSTALL_FLAGS=--purge-data # Also delete application data
 ```
 
 Default cleanup removes all versions of mise tools declared here, installed

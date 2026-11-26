@@ -1,0 +1,10 @@
+[dotfiles]
+"~/.wezterm.lua" = { source = "wezterm/.wezterm.lua", variants = [{ profile = "wezterm" }, { profile = "both" }] }
+"~/.config/starship.toml" = "starship/starship.toml"
+"~/.config/nvim" = "nvim"
+"~/.config/mise" = "mise"
+"~/.config/gitui/key_bindings.ron" = "gitui/key_bindings.ron"
+"~/.zshrc" = "zsh/.zshrc"
+"~/.config/git/config" = "git/config"
+"~/.config/git/ignore" = "git/ignore"
+"~/.config/ghostty/config.ghostty" = { source = "ghostty/config.ghostty", variants = [{ profile = "ghostty" }, { profile = "both" }] }

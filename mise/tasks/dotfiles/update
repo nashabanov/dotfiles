@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE raw=true
+set -eu
+root="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)"
+bash "$root/mise/tasks/dotfiles/brew-update"
+bash "$root/mise/tasks/tools/update"

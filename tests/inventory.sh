@@ -3,10 +3,17 @@ set -euo pipefail
 export DOTFILES_TERMINAL=both
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fixture="$(mktemp -d)"
+# Exercise native dotfile deployment without loading the user's tool manifests.
+export MISE_OFFLINE=1 MISE_JOBS=1 TOKIO_WORKER_THREADS=1 RAYON_NUM_THREADS=1
+export MISE_CONFIG_DIR="$fixture/isolated-config" MISE_STATE_DIR="$fixture/mise-state"
+export MISE_TRUSTED_CONFIG_PATHS="$fixture/repo"
+
 trap 'rm -rf "$fixture"' EXIT
 mkdir -p "$fixture/repo/mise/conf.d" "$fixture/repo/scripts" "$fixture/home"
-cp "$ROOT/Brewfile" "$ROOT/symlinks.conf" "$fixture/repo/"
-cp "$ROOT/scripts/symlinks.sh" "$ROOT/scripts/doctor.sh" "$ROOT/scripts/uninstall.sh" "$fixture/repo/scripts/"
+cp "$ROOT/Brewfile" "$ROOT/mise.toml" "$fixture/repo/"
+cp "$ROOT/scripts/doctor.sh" "$fixture/repo/scripts/"
+cp "$ROOT/scripts/symlinks.sh" "$fixture/repo/scripts/"
+cp "$ROOT/scripts/uninstall.sh" "$fixture/repo/scripts/"
 cp -R "$ROOT/lib" "$fixture/repo/"
 cp "$ROOT/mise/config.toml" "$fixture/repo/mise/"
 printf '[tools]\n"npm:editor-fixture" = "latest" # doctor: editor-fixture-server\n' > "$fixture/repo/mise/conf.d/nvim.toml"
@@ -38,13 +45,13 @@ commands="$(HOMEBREW_BUNDLE_CASK_SKIP='orbstack wezterm' inventory "$fixture/rep
 apps="$(HOMEBREW_BUNDLE_CASK_SKIP='orbstack wezterm ghostty' inventory "$fixture/repo" brew-apps)"
 [[ -z "$apps" ]]
 # A new link needs only one manifest edit for install, doctor and uninstall.
-printf 'extra|.extra|Extra\n' >> "$fixture/repo/symlinks.conf"
+printf '"~/.extra" = "extra"\n' >> "$fixture/repo/mise.toml"
 while IFS='|' read -r source _target _name; do
     [[ -z "$source" || "$source" == \#* ]] && continue
     [[ -e "$fixture/repo/$source" ]] && continue
     mkdir -p "$(dirname "$fixture/repo/$source")"
     printf 'fixture\n' > "$fixture/repo/$source"
-done < "$fixture/repo/symlinks.conf"
+done <<< "$(inventory "$fixture/repo" links)"
 HOME="$fixture/home" bash "$fixture/repo/scripts/symlinks.sh" >/dev/null
 [[ -L "$fixture/home/.extra" ]]
 [[ -L "$fixture/home/.config/git/config" && -L "$fixture/home/.config/git/ignore" ]]
@@ -52,6 +59,14 @@ output="$(HOME="$fixture/home" bash "$fixture/repo/scripts/doctor.sh" 2>&1)" || 
 [[ "$output" == *"$fixture/home/.extra"* && "$output" == *fresh-cli* && "$output" == *actual-command* ]]
 HOME="$fixture/home" bash "$fixture/repo/scripts/uninstall.sh" --links-only --yes >/dev/null
 [[ ! -L "$fixture/home/.extra" ]]
+# Validate even inactive variants before touching any valid target.
+printf '"~/../outside" = {source = "extra", variants = [{profile = "ghostty"}]}\n' >> "$fixture/repo/mise.toml"
+if HOME="$fixture/home" make -s -C "$fixture/repo" -f "$ROOT/Makefile" links >"$fixture/error" 2>&1; then
+    echo 'FAIL: unsafe link accepted' >&2
+    exit 1
+fi
+rg -q 'Invalid dotfile path' "$fixture/error"
+[[ ! -e "$fixture/outside" && ! -L "$fixture/home/.extra" ]]
 printf '\n[tools.table-cli]\nversion = "latest"\n' >> "$fixture/repo/mise/config.toml"
 tools="$(inventory "$fixture/repo" mise-tools)"
 [[ "$tools" == *table-cli* && "$tools" != *$'\n'version* ]]

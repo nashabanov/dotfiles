@@ -1,0 +1,7 @@
+[tools]
+"npm:@openai/codex" = "latest" # doctor: codex
+# The package's postinstall links the platform-specific executable.
+"npm:@opencode/cli" = { version = "2.0.32", allow_builds = [ # doctor: opencode
+    "@opencode/cli",
+] }
+"npm:@fission-ai/openspec" = "latest" # doctor: openspec

@@ -24,18 +24,19 @@ cat > "$fixture/brew" <<'MOCK'
 #!/bin/bash
 case "$1" in
     shellenv) printf 'export PATH="%s/bin:$PATH"\n' "$BOOTSTRAP_PREFIX" ;;
-    install) [[ "$2" == mise ]]; touch "$BOOTSTRAP_FIXTURE/mise-installed" ;;
+    install) [[ "$2" == mise ]]; cp "$BOOTSTRAP_FIXTURE/mise" "$BOOTSTRAP_PREFIX/bin/mise" ;;
     *) exit 1 ;;
 esac
 MOCK
-cat > "$fixture/bin/make" <<'MOCK'
+cat > "$fixture/scripts/install.sh" <<'MOCK'
 #!/bin/bash
-[[ "$1" == -C && "$2" == "$BOOTSTRAP_FIXTURE" && "$3" == bootstrap ]]
+set -eu
 command -v brew >/dev/null
-[[ -f "$BOOTSTRAP_FIXTURE/mise-installed" ]]
+command -v mise >/dev/null
 touch "$BOOTSTRAP_FIXTURE/bootstrapped"
 MOCK
-chmod +x "$fixture/bin/curl" "$fixture/bin/make"
+printf '#!/bin/bash\nexit 1\n' > "$fixture/mise"
+chmod +x "$fixture/bin/curl" "$fixture/mise"
 
 # Substitute standard prefixes in a copy so the test stays fully isolated.
 sed -e "s|/opt/homebrew|$fixture/arm|g" \
@@ -46,7 +47,7 @@ for architecture in arm intel; do
     PATH="$fixture/bin:/usr/bin:/bin" /bin/bash "$fixture/scripts/bootstrap.sh" </dev/null >/dev/null
     [[ -f "$fixture/bootstrapped" ]]
     rm -rf "$BOOTSTRAP_PREFIX"
-    rm "$fixture/bootstrapped" "$fixture/mise-installed"
+    rm "$fixture/bootstrapped"
 done
 
 echo 'PASS: fresh bootstrap activates Homebrew on Apple Silicon and Intel'

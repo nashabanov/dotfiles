@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE raw=true
+set -eu
+brew update
+brew upgrade

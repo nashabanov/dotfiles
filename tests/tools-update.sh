@@ -23,3 +23,17 @@ status=0
 FAIL_UPGRADE=7 bash "$ROOT/mise/tasks/tools/update" || status=$?
 [[ "$status" == 7 && "$(cat "$UPDATE_LOG")" == "-C $ROOT upgrade" ]]
 echo 'PASS: tools:update refreshes completions only after a successful upgrade'
+
+# The public update command leaves Brewfile cleanup to its separate target.
+cat > "$fixture/bin/brew" <<'STUB'
+#!/usr/bin/env bash
+echo "brew $*" >> "$UPDATE_LOG"
+STUB
+chmod +x "$fixture/bin/brew"
+: > "$UPDATE_LOG"
+make -s -C "$ROOT" update
+[[ "$(cat "$UPDATE_LOG")" == "$(printf 'brew update\nbrew upgrade\n%s' "$expected")" ]]
+: > "$UPDATE_LOG"
+make -s -C "$ROOT" brew-cleanup
+[[ "$(cat "$UPDATE_LOG")" == "brew bundle cleanup --file=$ROOT/Brewfile" ]]
+echo 'PASS: update and Brewfile cleanup run independently'
