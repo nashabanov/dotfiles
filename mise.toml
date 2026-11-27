@@ -8,3 +8,4 @@
 "~/.config/git/config" = "git/config"
 "~/.config/git/ignore" = "git/ignore"
 "~/.config/ghostty/config.ghostty" = { source = "ghostty/config.ghostty", variants = [{ profile = "ghostty" }, { profile = "both" }] }
+"~/.config/rex/init.lua" = "rex/init.lua"
