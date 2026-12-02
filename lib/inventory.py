@@ -60,7 +60,7 @@ def link_targets(root: Path):
             continue
         key = entry["target"]
         source = declared.pop(key, None)
-        if source != Path(entry["source"]) or entry["mode"] != "symlink":
+        if source != Path(entry["source"]).expanduser() or entry["mode"] != "symlink":
             raise ValueError(f"Unexpected resolved symlink: {key}")
         if not source.exists():
             raise ValueError(f"Missing symlink source: {source}")

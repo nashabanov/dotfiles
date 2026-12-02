@@ -52,6 +52,8 @@ while IFS='|' read -r source _target _name; do
     mkdir -p "$(dirname "$fixture/repo/$source")"
     printf 'fixture\n' > "$fixture/repo/$source"
 done <<< "$(inventory "$fixture/repo" links)"
+# mise abbreviates source paths when the checkout is inside HOME.
+HOME="$(cd "$fixture" && pwd -P)" bash "$fixture/repo/scripts/symlinks.sh" --dry-run >/dev/null
 HOME="$fixture/home" bash "$fixture/repo/scripts/symlinks.sh" >/dev/null
 [[ -L "$fixture/home/.extra" ]]
 [[ -L "$fixture/home/.config/git/config" && -L "$fixture/home/.config/git/ignore" ]]
