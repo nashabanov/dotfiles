@@ -15,7 +15,12 @@ if !NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isE
 }
 
 let domain = bundleID as CFString
-CFPreferencesSetMultiple(settings as CFDictionary, nil, domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+// Let Rex derive pane opacity from the saved fade mode, including on existing installs.
+let paneOpacityOverrides = [
+    "Workspace.inactivePaneSurfaceOpacity",
+    "Workspace.inactivePaneContentOpacity",
+].filter { settings[$0] == nil }
+CFPreferencesSetMultiple(settings as CFDictionary, paneOpacityOverrides as CFArray, domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
 guard CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) else {
     fatalError("Could not save Rex preferences")
 }

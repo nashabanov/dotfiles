@@ -554,7 +554,7 @@
 	<key>Workspace.sidebarShowsActivity</key>
 	<false/>
 	<key>Workspace.tabBarEdge</key>
-	<string>bottom</string>
+	<string>top</string>
 	<key>Workspace.tabIconTintMode</key>
 	<string>off</string>
 	<key>Workspace.tabStyle</key>
