@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>RexAppUpdateAutomation</key>
+	<string>notify</string>
 	<key>Workspace.activityGrouping</key>
 	<string>priority</string>
 	<key>Workspace.customThemes</key>
@@ -535,6 +537,8 @@
 	</data>
 	<key>Workspace.darkThemeID</key>
 	<string>custom-AFBE0312-C934-45C9-B2A1-3E602BCFEA97</string>
+	<key>Workspace.experiments.isAdvancedAppearanceEnabled</key>
+	<true/>
 	<key>Workspace.inactivePaneFadeMode</key>
 	<string>both</string>
 	<key>Workspace.interfaceStyle</key>
@@ -561,8 +565,12 @@
 	<string>Geist Mono</string>
 	<key>Workspace.terminalFontPointSize</key>
 	<real>13.0</real>
+	<key>Workspace.usesAdvancedCustomization</key>
+	<true/>
 	<key>Workspace.usesStandardInactiveWindowPaneStyles</key>
 	<true/>
+	<key>Workspace.windowTransparencyPercent</key>
+	<real>10.0</real>
 	<key>rex.agents.names-sessions</key>
 	<true/>
 </dict>

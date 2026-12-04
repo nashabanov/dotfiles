@@ -17,6 +17,7 @@ brew "make" # doctor: gmake
 # Applications
 cask "wezterm" # doctor-app: WezTerm.app/Contents/MacOS/wezterm
 cask "ghostty" # doctor-app: Ghostty.app/Contents/MacOS/ghostty
+cask "rex-app", greedy: true # doctor: rex
 cask "orbstack" # doctor: docker
 
 # Fonts

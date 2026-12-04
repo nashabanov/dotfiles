@@ -27,14 +27,4 @@ if ! command -v mise >/dev/null 2>&1; then
     brew install mise
 fi
 
-if [[ "${INSTALL_REX_BETA:-0}" == 1 ]]; then
-    bash "$DOTFILES_DIR/scripts/install-rex.sh"
-fi
-
 bash "$DOTFILES_DIR/scripts/install.sh"
-
-if [[ "${INSTALL_REX_BETA:-0}" == 1 ]]; then
-    /usr/bin/swift "$DOTFILES_DIR/scripts/rex-preferences.swift" "$DOTFILES_DIR/rex/preferences.plist"
-    rex_cli="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
-    "$rex_cli" skill setup --agent codex --session-naming
-fi

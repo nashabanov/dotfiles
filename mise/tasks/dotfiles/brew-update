@@ -2,4 +2,5 @@
 #MISE raw=true
 set -eu
 brew update
-brew upgrade
+# Rex only notifies about releases, so include its auto_updates cask in upgrades.
+HOMEBREW_UPGRADE_GREEDY_CASKS="${HOMEBREW_UPGRADE_GREEDY_CASKS:+$HOMEBREW_UPGRADE_GREEDY_CASKS }rex-app" brew upgrade

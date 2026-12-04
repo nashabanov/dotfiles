@@ -1,5 +1,5 @@
 [dotfiles]
-"~/.wezterm.lua" = { source = "wezterm/.wezterm.lua", variants = [{ profile = "wezterm" }, { profile = "both" }] }
+"~/.wezterm.lua" = { source = "wezterm/.wezterm.lua", variants = [{ profile = "wezterm" }, { profile = "all" }, { profile = "both" }] }
 "~/.config/starship.toml" = "starship/starship.toml"
 "~/.config/nvim" = "nvim"
 "~/.config/mise" = "mise"
@@ -7,5 +7,5 @@
 "~/.zshrc" = "zsh/.zshrc"
 "~/.config/git/config" = "git/config"
 "~/.config/git/ignore" = "git/ignore"
-"~/.config/ghostty/config.ghostty" = { source = "ghostty/config.ghostty", variants = [{ profile = "ghostty" }, { profile = "both" }] }
-"~/.config/rex/init.lua" = "rex/init.lua"
+"~/.config/ghostty/config.ghostty" = { source = "ghostty/config.ghostty", variants = [{ profile = "ghostty" }, { profile = "all" }, { profile = "both" }] }
+"~/.config/rex/init.lua" = { source = "rex/init.lua", variants = [{ profile = "rex" }, { profile = "all" }] }
