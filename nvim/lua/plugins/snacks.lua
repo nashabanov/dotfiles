@@ -131,11 +131,6 @@ return {
 					},
 				},
 			},
-			win = {
-				input = { wo = { winblend = 25 } },
-				list = { wo = { winblend = 25 } },
-				preview = { wo = { winblend = 25 } },
-			},
 			icons = {
 				files = { dir = "", dir_open = "", file = "" },
 				git = {
