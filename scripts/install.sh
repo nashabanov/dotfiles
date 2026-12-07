@@ -12,6 +12,10 @@ mise -C "$ROOT" run zsh-completions-sync
 
 terminal_skip_casks
 if [[ " ${HOMEBREW_BUNDLE_CASK_SKIP:-} " != *' rex-app '* ]]; then
-    swift "$ROOT/scripts/rex-preferences.swift" "$ROOT/rex/preferences.plist"
+    # A running client may decline remote actions. Finish independent setup in that case.
+    swift "$ROOT/scripts/rex-preferences.swift" "$ROOT/rex/preferences.plist" || {
+        status=$?
+        [[ $status == 75 ]] || exit "$status"
+    }
     "$(brew --prefix)/bin/rex" skill setup --agent codex --session-naming
 fi

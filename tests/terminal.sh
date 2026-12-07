@@ -98,6 +98,7 @@ for cmd in swift rex; do
     cat > "$fixture/bin/$cmd" <<'MOCK'
 #!/bin/bash
 printf '%s %s\n' "${0##*/}" "$*" >> "$TERMINAL_LOG"
+if [[ ${0##*/} == swift ]]; then exit "${SWIFT_STATUS:-0}"; fi
 MOCK
     chmod +x "$fixture/bin/$cmd"
 done
@@ -108,6 +109,12 @@ for selection in rex all; do
     rg -Fxq 'rex skill setup --agent codex --session-naming' "$TERMINAL_LOG"
     if rg '^bundle .*rex-app' "$TERMINAL_LOG"; then exit 1; fi
 done
+: > "$TERMINAL_LOG"
+DOTFILES_TERMINAL=rex SWIFT_STATUS=75 bash "$ROOT/scripts/install.sh" </dev/null >/dev/null
+rg -Fxq 'rex skill setup --agent codex --session-naming' "$TERMINAL_LOG"
+: > "$TERMINAL_LOG"
+if DOTFILES_TERMINAL=rex SWIFT_STATUS=1 bash "$ROOT/scripts/install.sh" </dev/null >/dev/null; then exit 1; fi
+if rg '^rex skill setup' "$TERMINAL_LOG"; then exit 1; fi
 : > "$TERMINAL_LOG"
 DOTFILES_TERMINAL=rex HOMEBREW_BUNDLE_CASK_SKIP=rex-app bash "$ROOT/scripts/install.sh" >/dev/null
 if rg '^(swift|rex) ' "$TERMINAL_LOG"; then exit 1; fi
