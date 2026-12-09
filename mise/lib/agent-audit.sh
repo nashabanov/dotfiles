@@ -17,6 +17,9 @@ fi
 
 lib_dir=$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 prompt="$lib_dir/../prompts/$prompt_name"
+if [[ "$prompt_name" == code-review/SKILL.md ]]; then
+    prompt="$AGENT_REVIEW_SNAPSHOT/prompt"
+fi
 if [[ ! -f "$prompt" || ! -r "$prompt" || ! -s "$prompt" ]]; then
     printf 'audit: missing, unreadable or empty prompt: %s\n' "$prompt" >&2
     exit 1
@@ -74,6 +77,9 @@ PYCONFIG
         repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || repo_root=""
         if [[ -n "$repo_root" && "$repo_root" != "$PWD" ]]; then
             set -- "$@" --add-dir "$repo_root"
+        fi
+        if [[ "$prompt_name" == code-review/SKILL.md ]]; then
+            set -- "$@" --add-dir "$AGENT_REVIEW_SNAPSHOT"
         fi
         if [[ "$prompt_name" == harness-audit.md ]]; then
             for dir in "${CODEX_HOME:-$HOME/.codex}" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" \

@@ -29,6 +29,9 @@ if [[ -t 0 && -t 1 ]]; then
 else
     cat > "$AUDIT_LOG/prompt"
 fi
+if [[ -n ${AGENT_REVIEW_SNAPSHOT:-} ]]; then
+    cp "$AGENT_REVIEW_SNAPSHOT"/{status,staged.diff,unstaged.diff} "$AUDIT_LOG/"
+fi
 echo diagnostic >&2
 echo '# Audit'
 exit "${MOCK_STATUS:-0}"
@@ -119,6 +122,22 @@ PYTTY
             grep -Fxq -- --restricted "$fixture/args"
         fi
     done
+done
+# The restricted Claude backend needs both Git layers even when called below root.
+printf 'staged value\n' > ../tracked
+git add ../tracked
+printf 'working value\n' > ../tracked
+touch '../new source'
+for backend in codex claude; do
+    mise run agent:code-review "$backend" > report.md 2> diagnostic
+    grep -Fxq '+staged value' "$fixture/staged.diff"
+    grep -Fxq '+working value' "$fixture/unstaged.diff"
+    grep -Fq 'new source' "$fixture/status"
+    grep -Fxq 'name: code-review' "$fixture/prompt"
+    if [[ "$backend" == claude ]]; then
+        assert_pair --add-dir "$repo_root"
+        assert_pair --tools 'Read,Glob,Grep'
+    fi
 done
 mise run agent:audit codex > /dev/null
 cp "$fixture/args" "$fixture/direct-args"

@@ -1,4 +1,5 @@
 [dotfiles]
+"~/.agents/skills/code-review" = "mise/prompts/code-review"
 "~/.wezterm.lua" = { source = "wezterm/.wezterm.lua", variants = [{ profile = "wezterm" }, { profile = "all" }, { profile = "both" }] }
 "~/.config/starship.toml" = "starship/starship.toml"
 "~/.config/nvim" = "nvim"

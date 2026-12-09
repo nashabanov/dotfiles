@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+#MISE description="Review uncommitted changes for readability and simplicity (codex by default, or claude)"
+#MISE raw=true
+set -euo pipefail
+
+lib_dir=$(cd "$(dirname "$0")/../../lib" && pwd -P)
+cd -- "${MISE_ORIGINAL_CWD:-$PWD}"
+root=$(git rev-parse --show-toplevel)
+snapshot=$(mktemp -d)
+trap 'rm -rf -- "$snapshot"' EXIT
+cd -- "$root"
+export GIT_OPTIONAL_LOCKS=0
+git -c core.fsmonitor=false status --short --untracked-files=all > "$snapshot/status"
+if [[ ! -s "$snapshot/status" ]]; then
+    echo 'Незакоммиченных изменений нет.'
+    exit 0
+fi
+git -c core.fsmonitor=false diff --cached --no-ext-diff --no-textconv > "$snapshot/staged.diff"
+git -c core.fsmonitor=false diff --no-ext-diff --no-textconv > "$snapshot/unstaged.diff"
+cat "$lib_dir/../prompts/code-review/SKILL.md" > "$snapshot/prompt"
+printf '\nRead the review snapshot in %s (status, staged.diff, unstaged.diff). Paths in it are relative to %s.\n' \
+    "$snapshot" "$root" >> "$snapshot/prompt"
+AGENT_REVIEW_SNAPSHOT="$snapshot" bash "$lib_dir/agent-audit.sh" code-review/SKILL.md "$@"
