@@ -31,6 +31,13 @@ fi
 
 cd -- "${MISE_ORIGINAL_CWD:-$PWD}"
 export MISE_AUTO_INSTALL=false
+evidence=
+case "$prompt_name" in
+    harness-audit.md|repository-audit.md)
+        evidence=$(python3 -I "$lib_dir/planning-probes.py" "$prompt_name" "$backend" "${launcher[@]}")
+        prompt="$evidence/evaluation.md"
+        ;;
+esac
 interactive=false
 if [[ -t 0 && -t 1 ]]; then interactive=true; fi
 
@@ -74,6 +81,7 @@ PYCONFIG
         # Restricted file tools need explicit roots when invoked below the repo
         # root or when inspecting global agent configuration.
         set --
+        [[ -z "$evidence" ]] || set -- "$@" --add-dir "$evidence"
         repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || repo_root=""
         if [[ -n "$repo_root" && "$repo_root" != "$PWD" ]]; then
             set -- "$@" --add-dir "$repo_root"

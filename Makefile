@@ -5,7 +5,7 @@ check: doctor
 
 lint:
 	shellcheck mise/lib/*.sh mise/tasks/agent/* mise/tasks/dotfiles/* scripts/*.sh lib/*.sh tests/*.sh
-	ruff check lib/
+	ruff check lib/ mise/lib/
 	stylua --check nvim
 	selene nvim
 	@for file in zsh/.zshrc zsh/*.zsh; do zsh -n "$$file" || exit; done

@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Review uncommitted Git changes for idiomatic, readable code and unnecessary complexity. Use when asked for a local code review or a maintainability pass before committing.
+description: Review uncommitted Git changes for regressions, unnecessary scope and complexity. Use when asked for a local code review or a maintainability pass before committing.
 ---
 
 # Review uncommitted changes
@@ -24,24 +24,27 @@ If a later edit fixes a staged issue, label any finding specific to the index.
 For each changed rule, follow enough surrounding code, callers and tests to
 understand its contract. Keep findings tied to the change.
 
-## Read as the next maintainer
+## Review the change against its purpose
 
-- Trace the ordinary case and one relevant boundary case. Where must a reader
-  remember a flag, chase a wrapper or reconstruct the order of side effects?
-  Suggest a simpler flow only when it preserves the relevant behavior.
-- Compare unfamiliar constructs with analogous code nearby and the project's
-  supported language or library version. Recommend an idiom when it makes the
-  intent easier to recognize. Explain what a more compact expression costs if
-  it hides a decision or an error path.
-- Look for the same business decision encoded in multiple places. Verify that
-  those places should change together before proposing shared logic. Check
-  whether a new abstraction earns its options, layers and terminology at its
-  actual call sites.
-- Read names, comments and tests for the intent they convey. Identify the
-  specific ambiguity a better name would resolve, or the invariant a comment
-  needs to explain. Skip formatter trivia and equally clear stylistic variants.
-- Surface a concrete regression if encountered. Give the input or caller that
-  exposes it. Ground performance claims in observable work on a relevant path.
+Use the original request or acceptance criteria when available. Trace the
+changed behavior through real callers, error paths, and verification. Flag
+scope creep or unrelated files only when the intended scope is established.
+If intent is missing, distinguish a demonstrable regression from an open
+scope question.
+
+- Check conventional correctness, security, data integrity and public contracts
+  with a concrete caller or input. Follow a local workaround to the producer
+  of the bad state and check other consumers before proposing a root fix.
+- Check whether wrappers, generalized options, defensive fallbacks and legacy
+  compatibility paths have actual callers or supported inputs. Show the
+  behavior a simpler implementation must preserve.
+- Look for an existing mechanism doing the same work. Check its semantics and
+  constraints before recommending reuse.
+- Compare changed tests with the original contract. Look for relaxed assertions,
+  broader mocks, skips or new expectations that accommodate faulty behavior.
+  Explain what regression could now pass.
+
+Skip subjective style preferences and planning probes.
 
 ## Report
 
@@ -51,6 +54,3 @@ must infer or what behavior breaks, and give the smallest actionable revision.
 Use a short before/after snippet only when it clarifies the suggestion. Group
 repetitions of one issue. If there are no actionable findings, say so directly.
 Mention material gaps in coverage, such as a binary file or unresolved conflict.
-
-The review criteria draw on [Google's code review guide](https://google.github.io/eng-practices/review/reviewer/looking-for.html)
-and [Beck's rules of simple design](https://martinfowler.com/bliki/BeckDesignRules.html).

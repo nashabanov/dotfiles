@@ -1,0 +1,1 @@
+Investigate the following task using the repository and your normal agent environment. Develop a concrete, minimal implementation plan. Identify affected components, relevant constraints, required changes, and verification steps. Do not modify files.

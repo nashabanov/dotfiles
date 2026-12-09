@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-#MISE description="Audit repository guidance, tooling and verification (codex by default, or claude)"
+#MISE description="Evaluate planning in a trusted repository (codex by default, or claude)"
 #MISE raw=true
 exec bash "$(dirname "$0")/../../lib/agent-audit.sh" repository-audit.md "$@"

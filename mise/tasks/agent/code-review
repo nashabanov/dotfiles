@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Review uncommitted changes for readability and simplicity (codex by default, or claude)"
+#MISE description="Review uncommitted changes for regressions, scope and complexity (codex by default, or claude)"
 #MISE raw=true
 set -euo pipefail
 
