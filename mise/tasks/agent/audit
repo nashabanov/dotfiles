@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Audit global and project agent configuration (codex by default, or claude)"
+#MISE raw=true
+exec bash "$(dirname "$0")/../../lib/agent-audit.sh" harness-audit.md "$@"

@@ -79,6 +79,39 @@ Run `make brew-cleanup` separately to review packages outside the Brewfile.
 To update mise tools separately, run `mise run tools:update`. Avoid global npm/uv installations of
 commands already managed by mise.
 
+## Agent audits
+
+Start from a terminal in the directory you want to examine. The task opens a
+fresh Codex or Claude Code TUI with the audit prompt. Read the Russian report
+and ask follow-up questions there. Redirect stdout for a batch Markdown report;
+diagnostics go to stderr.
+
+| Task | Scope |
+| --- | --- |
+| `agent:audit` | Global and project agent instructions, permissions and workflows |
+| `agent:repo-audit` | Repository guidance, architecture, development setup and verification |
+
+```bash
+mise run --skip-tools --no-deps agent:audit
+mise run --skip-tools --no-deps agent:audit codex --via o3 agent codex
+mise run --skip-tools --no-deps agent:repo-audit claude > repo-audit.md
+```
+
+The two mise flags skip tool installation and automatic dependency preparation
+for this invocation. The short form `mise run agent:audit` uses the project's
+normal mise startup. Use a trusted project configuration and a wrapper that
+forwards arguments, terminal streams and exit status.
+
+Bootstrap links both tasks and their [standalone prompts](mise/prompts).
+Read-only controls are selected at CLI startup. A running chat can use the
+same prompts with its existing permissions, hooks and conversation history.
+Managed policies can still affect startup, including MCP connections.
+
+The Codex TUI uses temporary configuration and can reuse a file-based login.
+Keyring-only logins and custom providers may require separate setup. Optional
+Claude Code requires restricted mode (2.1.248 or later) and bare-mode
+authentication, such as a preconfigured API key. [Claude Code CLI reference](https://code.claude.com/docs/en/cli-reference)
+
 ## Neovim
 
 Space is the leader key. Main shortcuts:

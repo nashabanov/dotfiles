@@ -4,7 +4,7 @@ check: doctor
 	$(MAKE) lint test
 
 lint:
-	shellcheck mise/tasks/dotfiles/* scripts/*.sh lib/*.sh tests/*.sh
+	shellcheck mise/lib/*.sh mise/tasks/agent/* mise/tasks/dotfiles/* scripts/*.sh lib/*.sh tests/*.sh
 	ruff check lib/
 	stylua --check nvim
 	selene nvim
